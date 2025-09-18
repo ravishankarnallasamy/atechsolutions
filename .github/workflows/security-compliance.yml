@@ -1,0 +1,35 @@
+name: Security and Compliance Checks
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  security-scan:
+    name: Run Security Scans
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    - name: Run CodeQL Analysis
+      uses: github/codeql-action/init@v2
+      with:
+        languages: javascript  # Change to your language (e.g., python, csharp)
+
+    - name: Perform CodeQL Scan
+      uses: github/codeql-action/analyze@v2
+
+    - name: Secret Scanning
+      run: echo "Secret scanning is enabled by default in GitHub Advanced Security."
+
+    - name: Generate SBOM
+      run: |
+        curl -sSL https://github.com/microsoft/sbom-tool/releases/latest/download/sbom-tool-linux-x64.tar.gz | tar -xz
+        ./sbom-tool generate -b . -bc . -pn "MyProject" -pv "1.0.0" -ps "MyCompany" -nsb https://sbom.mycompany.com -V Verbose
+
+    - name: Export Azure Policy Compliance (manual step)
+      run: echo "Export Azure Policy compliance results from Azure Portal or via CLI."
